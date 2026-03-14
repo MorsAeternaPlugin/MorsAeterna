@@ -18,13 +18,19 @@ public class MainConfigManager {
         configFile.registerConfig();
     }
 
-    public void loadConfig() { // Method para cargar la información en config.yml
+    public void loadConfig() {
         FileConfiguration config = configFile.getConfig();
-        serverDay = config.getInt("config.server_day");
-        difficultyChangesCycle = config.getInt("config.difficulty_changes_cycle");
-        deathTrainCycle = config.getDouble("config.death_train_cycle");
+        serverDay = Math.max(1, config.getInt("config.server_day"));
+        difficultyChangesCycle = Math.max(1, config.getInt("config.difficulty_changes_cycle"));
+        deathTrainCycle = Math.max(0.1, config.getDouble("config.death_train_cycle"));
         isSpiderPotionEffects = config.getBoolean("debug.spider_potion_effects");
         isMonsterDeathTrainEffects = config.getBoolean("debug.monster_deathtrain_effects");
+
+        // Validación adicional
+        if (serverDay <= 0) serverDay = 1;
+        if (difficultyChangesCycle <= 0) difficultyChangesCycle = 10;
+        if (deathTrainCycle <= 0) deathTrainCycle = 2.5;
+
     }
 
     public void reloadConfig() { // Method para recargar la información en config.yml
@@ -46,28 +52,44 @@ public class MainConfigManager {
         configFile.saveConfig();
     }
 
-    public boolean isMonsterDeathTrainEffects() {
-        return isMonsterDeathTrainEffects;
-    }
-    public boolean isSpiderPotionEffects() {
-        return isSpiderPotionEffects;
-    }
-
     public int getDifficultyChangesCycle() {
         return difficultyChangesCycle;
+    }
+
+    public void setDifficultyChangesCycle(int difficultyChangesCycle) { // Method para definir la variable de difficulty_changes_cycle en config.yml
+        this.difficultyChangesCycle = difficultyChangesCycle;
+        configFile.getConfig().set("config.difficulty_changes_cycle", difficultyChangesCycle);
+        configFile.saveConfig();
     }
 
     public double getDeathTrainCycle() {
         return deathTrainCycle;
     }
-
-    public int getCurrentPhase(int serverDay) {
-        return serverDay / getDifficultyChangesCycle();
+    public void setDeathTrainCycle(double deathTrainCycle) {
+        this.deathTrainCycle = deathTrainCycle;
+        configFile.getConfig().set("config.death_train_cycle", deathTrainCycle);
+        configFile.saveConfig();
     }
 
-    // Día en que inicia el DeathTrain según el ciclo configurado
-    public int getDeathTrainStartDay() {
-        return (int) (getDifficultyChangesCycle() * getDeathTrainCycle());
+    public boolean isMonsterDeathTrainEffects() {
+        return isMonsterDeathTrainEffects;
+    }
+    public void setMonsterDeathTrainEffects(boolean monsterDeathTrainEffects){
+        isMonsterDeathTrainEffects = monsterDeathTrainEffects;
+        configFile.getConfig().set("debug.monster_deathtrain_effects", monsterDeathTrainEffects);
+        configFile.saveConfig();
+    }
+    public boolean isSpiderPotionEffects() {
+        return isSpiderPotionEffects;
+    }
+    public void setSpiderPotionEffects(boolean spiderPotionEffects) {
+        isSpiderPotionEffects = spiderPotionEffects;
+        configFile.getConfig().set("debug.spider_potion_effects",  spiderPotionEffects);
+        configFile.saveConfig();
+    }
+
+    public int getCurrentPhase() {
+        return serverDay / getDifficultyChangesCycle();
     }
 
 }

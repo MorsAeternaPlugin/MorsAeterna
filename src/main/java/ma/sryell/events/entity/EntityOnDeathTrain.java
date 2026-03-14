@@ -17,11 +17,9 @@ public class EntityOnDeathTrain implements Listener {
             PotionEffectType.STRENGTH
     };
     private final MorsAeterna plugin;
-    private final int serverDay;
 
     public EntityOnDeathTrain(MorsAeterna plugin) {
         this.plugin = plugin;
-        this.serverDay = plugin.serverDay().getServerDay();
     }
 
     @EventHandler
@@ -40,7 +38,7 @@ public class EntityOnDeathTrain implements Listener {
         for (PotionEffectType type : EFFECTS) {
             enemy.addPotionEffect(new PotionEffect(type, PotionEffect.INFINITE_DURATION, amplifier, true, true));
         }
-        if(plugin.getMainConfigManager().isMonsterDeathTrainEffects()){
+        if(plugin.mainConfigManager().isMonsterDeathTrainEffects()){
             toConsoleMessage(MorsAeterna.prefix + enemy.getType().name() + " Ha aparecido con los siguientes efectos: " + enemy.getActivePotionEffects()); // Envía un mensaje de confirmación para saber si el efecto se aplicó correctamente
         }
     }

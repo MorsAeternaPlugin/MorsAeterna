@@ -16,9 +16,8 @@ public class MobCap {
     }
 
     public void update() {
-        int phase = plugin.difficultyPhase();
+        int phase = plugin.getDifficultyPhase();
         Bukkit.getGlobalRegionScheduler().run(plugin, task -> {
-            int serverDay = plugin.serverDay().getServerDay(); // Al llamar al method obtiene el valor del día
             if (phase<1)
                 overworld.setSpawnLimit(SpawnCategory.MONSTER, DEFAULT_MOB_CAP); // Si es <1 la mobcap es normal
             else

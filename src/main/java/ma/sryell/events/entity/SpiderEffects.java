@@ -46,7 +46,7 @@ public class SpiderEffects implements Listener {
 
     @EventHandler
     public void onSpiderSpawn(CreatureSpawnEvent event) {
-        int phase = plugin.difficultyPhase();
+        int phase = plugin.getDifficultyPhase();
         if (phase < 1) return; // Solo después del día 10
         if (event.getEntityType() != EntityType.SPIDER && event.getEntityType() != EntityType.CAVE_SPIDER)
             return; // Verifica si son arañas
@@ -62,7 +62,7 @@ public class SpiderEffects implements Listener {
         for (int i = 0; i < amount; i++) {
             spider.addPotionEffect(POSSIBLE_EFFECTS.get(INDEX[i]));
         }
-        if(plugin.getMainConfigManager().isSpiderPotionEffects()){
+        if(plugin.mainConfigManager().isSpiderPotionEffects()){
             toConsoleMessage(MorsAeterna.prefix + spider.getType().name() + " ha aparecido con los efectos: " + spider.getActivePotionEffects());
         }
     }

@@ -26,7 +26,7 @@ public class PlayerSleep implements Listener {
     @EventHandler
     public void onPlayerBedEnter(PlayerBedEnterEvent event) {
         Player player = event.getPlayer();
-        int phase = plugin.difficultyPhase();
+        int phase = plugin.getDifficultyPhase();
 
         // 1. Bloqueo Día 20+ (Explosión)
         if (phase >= 2) {

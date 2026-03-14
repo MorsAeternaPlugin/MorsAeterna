@@ -28,11 +28,11 @@ public class DeathTrain {
     }
 
     public void loadFromDisk() { // Llamar solo en onEnable
-        durationInMemory = plugin.getMainDataManager().getDeathTrainDuration();
+        durationInMemory = plugin.mainDataManager().getDeathTrainDuration();
     }
 
     public void saveToDisk() { // Llamar solo en onDisable o al terminar el DeathTrain
-        plugin.getMainDataManager().saveData(durationInMemory);
+        plugin.mainDataManager().saveData(durationInMemory);
     }
 
     public int getDeathTrainDuration() { // Getter de DeathTrain

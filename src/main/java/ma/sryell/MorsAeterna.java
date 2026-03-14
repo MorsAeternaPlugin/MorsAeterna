@@ -40,7 +40,7 @@ public class MorsAeterna extends JavaPlugin {
         this.mainConfigManager.loadConfig();
 
         // 2. Inicializar Variables de Estado
-        this.overworld = Bukkit.getWorlds().get(0);
+        this.overworld = Bukkit.getWorlds().getFirst();
         this.serverDay = new ServerDay(this);
         this.deathTrainVariable = new DeathTrain(this);
         this.deathTrainGlobal = new ma.sryell.events.global.DeathTrain(this);
@@ -101,11 +101,11 @@ public class MorsAeterna extends JavaPlugin {
 
     // Getters (Encapsulamiento)
 
-    public MainDataManager getMainDataManager() {
+    public MainDataManager mainDataManager() {
         return mainDataManager;
     }
 
-    public MainConfigManager getMainConfigManager() {
+    public MainConfigManager mainConfigManager() {
         return mainConfigManager;
     }
 
@@ -130,25 +130,17 @@ public class MorsAeterna extends JavaPlugin {
         return mobCap;
     }
 
-    /** Tamaño del ciclo de dificultad (ej: 10 días) */
-    public int difficultyChangesCycle() {
-        return Math.max(1, getMainConfigManager().getDifficultyChangesCycle());
-    }
-
-    /** Tamaño del ciclo del DeathTrain (ej: 25 días si cycle=10 y multiplier=2.5) */
-    public int deathTrainCycleDays() {
-        double multiplier = getMainConfigManager().getDeathTrainCycle();
-        return (int) Math.max(1, Math.round(difficultyChangesCycle() * multiplier));
-    }
 
     /** Fase de dificultad general (0, 1, 2...) basada en el ciclo de 10 días */
-    public int difficultyPhase() {
-        return serverDay().getServerDay() / difficultyChangesCycle();
+    public int getDifficultyPhase() {
+        return mainConfigManager.getCurrentPhase();
     }
 
     /** Nivel del DeathTrain (0, 1, 2...) basado en el ciclo de 25 días */
     public int deathTrainLevel() {
-        return serverDay().getServerDay() / deathTrainCycleDays();
+        double multiplier = mainConfigManager().getDeathTrainCycle();
+        int deathTrainCycleDays = (int) Math.max(1, Math.round(mainConfigManager.getDifficultyChangesCycle() * multiplier));
+        return serverDay().getServerDay() / deathTrainCycleDays;
     }
 
 }

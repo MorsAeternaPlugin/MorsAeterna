@@ -24,7 +24,7 @@ public class MainCommand implements CommandExecutor, TabCompleter {
 
     public MainCommand(MorsAeterna plugin) {
         this.plugin = plugin;
-        this.configManager = plugin.getMainConfigManager();
+        this.configManager = plugin.mainConfigManager();
     }
 
     @Override
@@ -39,9 +39,15 @@ public class MainCommand implements CommandExecutor, TabCompleter {
             } else if (args[0].equalsIgnoreCase("status")) {
                 subCommandStatus(sender); // Llama al method de status
                 return true;
+            } else if (args[0].equalsIgnoreCase("debug") && args.length == 2) {
+                subCommandDebug(sender, args);
+                return true;
+            } else if (args[0].equalsIgnoreCase("set") && args.length == 3){
+                subCommandSet(sender, args);
             }
-        } else {
-            sender.sendMessage("Argumentos incorrectos"); // Si el comando introducido no es válido
+
+            } else {
+            sender.sendMessage("Argumentos incorrectos. Usa /ma help"); // Si el comando introducido no es válido
         }
         return false;
     }
@@ -52,14 +58,25 @@ public class MainCommand implements CommandExecutor, TabCompleter {
         List<String> completions = new ArrayList<>(); // Lista de palabras de autocompletado
         List<String> commands = new ArrayList<>(); // Lista de los comandos
         if (args.length == 1) {
-            commands.add("reload");
-            commands.add("help");
-            commands.add("status");// Añade a la lista los comandos disponibles
+            commands.add("reload");commands.add("help");
+            commands.add("status");commands.add("debug");// Añade a la lista los comandos disponibles
+            commands.add("set");
             for (String c : commands) { // For each que recorre la lista de comandos
                 if (args[0].isEmpty() || c.startsWith(args[0].toLowerCase())) {
                     completions.add(c); // Por cada comando se registra una palabra de autocompletado
                 }
             }
+        } else {
+            if (args[0].equalsIgnoreCase("debug") && args.length == 2) { // Si el usuario coloca /deathtrain get, en el autocompletado se muestra "duration"
+                commands.add("spiderPotionEffects");
+                commands.add("monsterDeathTrainEffects");
+                completions.addAll(commands);
+            }else if (args[0].equalsIgnoreCase("set") && args.length == 2) {
+                commands.add("difficultyChangesCycle");
+                commands.add("deathTrainCycle");
+                completions.addAll(commands);
+            }
+            return completions; // Devuelve los completados
         }
         return completions; // Devuelve los completados
     }
@@ -81,8 +98,11 @@ public class MainCommand implements CommandExecutor, TabCompleter {
         // Si el usuario tiene permisos ejecuta el comando:
         sender.sendMessage(parse("<blue><bold>" + MorsAeterna.prefix));
         sender.sendMessage(parse(""));
+        sender.sendMessage(parse("<blue>/morsaeterna debug: <dark_gray>Activa o desactiva opciones de depuración para la consola (Tambien configurable en config.yml)"));
         sender.sendMessage(parse("<blue>/morsaeterna help: <dark_gray>Muestra este mensaje"));
         sender.sendMessage(parse("<blue>/morsaeterna reload: <dark_gray>Recarga el plugin"));
+        sender.sendMessage(parse("<blue>/morsaeterna set: <dark_gray>Define valores del plugin (Tambien configurable en config.yml)"));
+        sender.sendMessage(parse("<blue>/morsaeterna status: <dark_gray>Obtiene información importante sobre el comportambiento del server"));
         sender.sendMessage(parse("<red>/deathtrain setDeathTrainDuration <ticks>: <dark_gray>Define la duración del DeathTrain"));
         sender.sendMessage(parse("<red>/deathtrain addDeathTrainDuration <ticks>: <dark_gray>Añade ticks al DeathTrain ya activo"));
         sender.sendMessage(parse("<red>/deathtrain remove <ticks>: <dark_gray>Quita ticks al DeathTrain ya activo"));
@@ -97,22 +117,26 @@ public class MainCommand implements CommandExecutor, TabCompleter {
     }
 
     public void subCommandStatus(CommandSender sender) {
+        if (!sender.hasPermission("morsaeterna.commands.status")) { // Verifica si el usuario tiene los permisos para el comando
+            sender.sendMessage(parse(MorsAeterna.prefix + "<red>No tienes permisos blablabla."));
+            return; // return para que no se siga ejecutando código al no tener permisos
+        }
         World overworld = plugin.overworld();
         int limit = overworld.getSpawnLimit(SpawnCategory.MONSTER);
         int count = (int) overworld.getEntities().stream().filter(e -> e instanceof Monster).count();
 
         // Variables de ciclos y fases
         int serverDay = plugin.serverDay().getServerDay();
-        int phase = plugin.difficultyPhase();
-        int cycle = plugin.difficultyChangesCycle();
-        int deathTrainCycleDays = plugin.deathTrainCycleDays();
+        int phase = plugin.getDifficultyPhase();
+        int cycle = plugin.mainConfigManager().getDifficultyChangesCycle();
+        double deathTrainCycleDays = plugin.mainConfigManager().getDeathTrainCycle();
         int deathTrainLevel = plugin.deathTrainLevel();
 
         // Días restantes para la siguiente fase de dificultad
         int daysUntilNextPhase = cycle - (serverDay % cycle);
 
         // Días restantes para el siguiente ciclo del DeathTrain
-        int daysUntilNextDeathTrainCycle = deathTrainCycleDays - (serverDay % deathTrainCycleDays);
+        int daysUntilNextDeathTrainCycle = (int) (deathTrainCycleDays - (serverDay % deathTrainCycleDays));
 
         // Duración actual del DeathTrain en horas (72000 ticks = 1 hora)
         int deathTrainTicks = plugin.deathTrainVariable().getDeathTrainDuration();
@@ -140,6 +164,43 @@ public class MainCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(parse("<yellow>Duración acumulada: <red>" + String.format("%.1f", deathTrainHours) + " horas"));
 
         sender.sendMessage(parse("<gray>---------------------------------"));
+    }
+    public void subCommandDebug(CommandSender sender, @NotNull String @NotNull [] args) {
+        if (!sender.hasPermission("morsaeterna.commands.debug")) { // Verifica si el usuario tiene los permisos para el comando
+            sender.sendMessage(parse(MorsAeterna.prefix + "<red>No tienes permisos blablabla."));
+            return; // return para que no se siga ejecutando código al no tener permisos
+        }
+        if(args[1].equalsIgnoreCase("spiderPotionEffects")){
+            if(configManager.isSpiderPotionEffects()){
+                plugin.mainConfigManager().setSpiderPotionEffects(false);
+                sender.sendMessage(parse(MorsAeterna.prefix + "<white>Desactivada la depuración para spiderPotionEffects"));
+            }else{
+                plugin.mainConfigManager().setSpiderPotionEffects(true);
+                sender.sendMessage(parse(MorsAeterna.prefix + "<white>Activada la depuración para spiderPotionEffects"));
+            }
+        }else if(args[1].equalsIgnoreCase("monsterDeathTrainEffects")){
+            if(configManager.isMonsterDeathTrainEffects()){
+                plugin.mainConfigManager().setMonsterDeathTrainEffects(false);
+                sender.sendMessage(parse(MorsAeterna.prefix + "<white>Desactivada la depuración para monsterDeathTrainEffects"));
+            }else{
+                plugin.mainConfigManager().setMonsterDeathTrainEffects(true);
+                sender.sendMessage(parse(MorsAeterna.prefix + "<white>Activada la depuración para monsterDeathTrainEffects"));
+            }
+        }
+    }
+    public void subCommandSet(CommandSender sender, @NotNull String @NotNull [] args) {
+        if (!sender.hasPermission("morsaeterna.commands.set")) { // Verifica si el usuario tiene los permisos para el comando
+            sender.sendMessage(parse(MorsAeterna.prefix + "<red>No tienes permisos blablabla."));
+            return; // return para que no se siga ejecutando código al no tener permisos
+        }
+        if(args[1].equalsIgnoreCase("difficultyChangesCycle") && args[2].matches("\\d+")){
+            plugin.mainConfigManager().setDifficultyChangesCycle(Integer.parseInt(args[2]));
+            sender.sendMessage(parse(MorsAeterna.prefix + "<white>El ciclo de cambios de dificultad ha sido definido para cada <yellow>"+plugin.mainConfigManager().getDifficultyChangesCycle()+ " <white>dias"));
+            sender.sendMessage(parse(MorsAeterna.prefix + "<white>Ahora el deathTrain sucederá cada <yellow>"+(plugin.mainConfigManager().getDifficultyChangesCycle()*plugin.mainConfigManager().getDeathTrainCycle())+ " <white>dias"));
+        }else if(args[1].equalsIgnoreCase("deathTrainCycle") && args[2].matches("[+-]?\\d*\\.?\\d+([eE][+-]?\\d+)?")){
+            plugin.mainConfigManager().setDeathTrainCycle(Double.parseDouble(args[2]));
+            sender.sendMessage(parse(MorsAeterna.prefix + "<white>Ahora el deathTrain sucederá cada <yellow>"+(plugin.mainConfigManager().getDifficultyChangesCycle()*plugin.mainConfigManager().getDeathTrainCycle())+ " <white>dias"));
+        }
     }
 }
 

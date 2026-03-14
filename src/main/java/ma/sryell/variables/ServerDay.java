@@ -29,13 +29,13 @@ public class ServerDay {
     }
 
     public int getServerDay() { // Getter de serverDay
-        return plugin.getMainConfigManager().getServerDay();
+        return plugin.mainConfigManager().getServerDay();
     }
 
     public void setServerDay(int serverDay) { // Setter de serverDay
         if (serverDay < 1) serverDay = 1; // Evita números negativos
-        plugin.getMainConfigManager().setServerDay(serverDay);
-        plugin.getMainConfigManager().saveConfig(); // Guarda la configuración
+        plugin.mainConfigManager().setServerDay(serverDay);
+        plugin.mainConfigManager().saveConfig(); // Guarda la configuración
         plugin.mobCap().update(); // Llama al method de actualizar la mobcap por si el día es >10
     }
 }

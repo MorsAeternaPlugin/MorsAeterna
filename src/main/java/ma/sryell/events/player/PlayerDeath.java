@@ -24,8 +24,8 @@ public class PlayerDeath implements Listener {
     public void onPlayerDeath(PlayerDeathEvent event) {
         // Este evento se activa a la muerte de un jugador
         Player player = event.getPlayer(); // Objeto de tipo Player llamado "player" como variable de jugador
-        int horasPorMuerte = getHorasPorMuerte(); // Ver method summary; Guarda las horas que se deben asignar por muerte según el día
-        plugin.deathTrainVariable().addDeathTrainDuration(horasPorMuerte * 72000);
+        double horasPorMuerte = getHorasPorMuerte(); // Ver method summary; Guarda las horas que se deben asignar por muerte según el día
+        plugin.deathTrainVariable().addDeathTrainDuration((int)horasPorMuerte * 72000);
         plugin.deathTrainGlobal().sendDeathTrainTitle(player); // Ver clase DeahTrain en el paquete events; Envía un título a todos los jugadores de la muerte
         setBlockAtDeathLocation(player); // Ver method summary; Coloca los bloques de bedrock, valla y cabeza en la muerte del jugador
         plugin.deathTrainGlobal().verifyDeathTrainAtDeath(); // Ver method Summary; Verifica si el DeathTrain ya está activo a la muerte de un jugador y activa o no el method startDeathTrain según el resultado
@@ -33,10 +33,10 @@ public class PlayerDeath implements Listener {
 
     // Method Summary
 
-    public int getHorasPorMuerte() {
-        int horasPorMuerte = plugin.serverDay().getServerDay() % plugin.deathTrainCycleDays();
+    public double getHorasPorMuerte() {
+        double horasPorMuerte = plugin.serverDay().getServerDay() % plugin.mainConfigManager().getDeathTrainCycle();
         if (horasPorMuerte == 0)
-            horasPorMuerte = plugin.deathTrainCycleDays(); // la variable horasPorMuerte almacena la cantidad de horas de muerte que se debe asignar por cada jugador, el operador %25 hace que aumente 1 hora por cada día que pasa (con la variable serverDay), cuando serverDay sea un múltiplo de 25, el operador % dará como resultado 0, así que forzamos a que horas de muerte sea 25 que concluye con el último día del ciclo de muertes antes de que el deathTrainVariable se reinicie
+            horasPorMuerte = plugin.mainConfigManager().getDeathTrainCycle(); // la variable horasPorMuerte almacena la cantidad de horas de muerte que se debe asignar por cada jugador, el operador %25 hace que aumente 1 hora por cada día que pasa (con la variable serverDay), cuando serverDay sea un múltiplo de 25, el operador % dará como resultado 0, así que forzamos a que horas de muerte sea 25 que concluye con el último día del ciclo de muertes antes de que el deathTrainVariable se reinicie
         return horasPorMuerte;
     }
 
