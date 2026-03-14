@@ -1,0 +1,21 @@
+config:
+  # Define el día del servidor actual, este valor puede ser cambiado in-game con /serverday
+  server_day: 1
+
+  # Cada cuántos días del servidor se aplica un nuevo ciclo de dificultad
+  # Por defecto: 10 (Días 1-9, 10-19, 20-29...)
+  # Ejemplo con 4: (Días 1-3, 4-7, 8-11...)
+  difficulty_changes_cycle: 10
+
+  # Cada cuántos ciclos se reinicia el DeathTrain, SEGÚN los cambios de dificultad
+  # La fórmula es: (difficulty_changes_cycle * death_train_cycle)
+  # Por defecto: 2.5 ciclos (25, 50, 75, 100....)
+  # Ejemplo con difficulty_changes_cycle = 5 y death_train_cycle = 2, los reinicios de deathTrain serán cada: (10, 20, 30, 40..... días)
+  death_train_cycle: 2.5
+
+debug:
+  # Envía mensajes a la consola de cuando una araña spawnea y con qué efectos
+  spider_potion_effects: false
+
+  # Envía mensajes a la consola de cuando un mob hostil spawnea y con qué efectos cuando hay deathTrain
+  monster_deathtrain_effects: false

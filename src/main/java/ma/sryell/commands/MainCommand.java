@@ -1,0 +1,145 @@
+package ma.sryell.commands;
+
+import ma.sryell.MorsAeterna;
+import ma.sryell.config.MainConfigManager;
+import org.bukkit.World;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Monster;
+import org.bukkit.entity.SpawnCategory;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static ma.sryell.utils.MessageUtils.parse;
+
+public class MainCommand implements CommandExecutor, TabCompleter {
+
+    private final MainConfigManager configManager;
+    private final MorsAeterna plugin;
+
+    public MainCommand(MorsAeterna plugin) {
+        this.plugin = plugin;
+        this.configManager = plugin.getMainConfigManager();
+    }
+
+    @Override
+    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String @NotNull [] args) {
+        if (args.length >= 1) {
+            if (args[0].equalsIgnoreCase("reload")) { // Verifica si el argumento introducido es "reload"
+                subCommandReload(sender); // Llama al method de reload
+                return true;
+            } else if (args[0].equalsIgnoreCase("help")) { // Verifica si el argumento introducido es "help"
+                subCommandHelp(sender); // Llama al method de help
+                return true;
+            } else if (args[0].equalsIgnoreCase("status")) {
+                subCommandStatus(sender); // Llama al method de status
+                return true;
+            }
+        } else {
+            sender.sendMessage("Argumentos incorrectos"); // Si el comando introducido no es válido
+        }
+        return false;
+    }
+
+    // Method para completar el comando con TAB
+    @Override
+    public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String @NotNull [] args) {
+        List<String> completions = new ArrayList<>(); // Lista de palabras de autocompletado
+        List<String> commands = new ArrayList<>(); // Lista de los comandos
+        if (args.length == 1) {
+            commands.add("reload");
+            commands.add("help");
+            commands.add("status");// Añade a la lista los comandos disponibles
+            for (String c : commands) { // For each que recorre la lista de comandos
+                if (args[0].isEmpty() || c.startsWith(args[0].toLowerCase())) {
+                    completions.add(c); // Por cada comando se registra una palabra de autocompletado
+                }
+            }
+        }
+        return completions; // Devuelve los completados
+    }
+
+    public void subCommandReload(CommandSender sender) { // Method que devuelve la información al utilizar /morsaeterna reload
+        if (!sender.hasPermission("morsaeterna.commands.reload")) { // Verifica si el usuario tiene los permisos para el comando
+            sender.sendMessage(parse(MorsAeterna.prefix + "<red>No tienes permisos blablabla."));
+            return; // return para que no se siga ejecutando código al no tener permisos
+        }
+        configManager.reloadConfig(); // Recarga la información de config.yml
+        sender.sendMessage(parse(MorsAeterna.prefix + "<green>Config Reloaded"));
+    }
+
+    public void subCommandHelp(CommandSender sender) { // Method que devuelve la información al utilizar /morsaeterna help
+        if (!sender.hasPermission("morsaeterna.commands.help")) { // Verifica si el usuario tiene los permisos para el comando
+            sender.sendMessage(parse(MorsAeterna.prefix + "<red>No tienes permisos blablabla."));
+            return; // return para que no se siga ejecutando código al no tener permisos
+        }
+        // Si el usuario tiene permisos ejecuta el comando:
+        sender.sendMessage(parse("<blue><bold>" + MorsAeterna.prefix));
+        sender.sendMessage(parse(""));
+        sender.sendMessage(parse("<blue>/morsaeterna help: <dark_gray>Muestra este mensaje"));
+        sender.sendMessage(parse("<blue>/morsaeterna reload: <dark_gray>Recarga el plugin"));
+        sender.sendMessage(parse("<red>/deathtrain setDeathTrainDuration <ticks>: <dark_gray>Define la duración del DeathTrain"));
+        sender.sendMessage(parse("<red>/deathtrain addDeathTrainDuration <ticks>: <dark_gray>Añade ticks al DeathTrain ya activo"));
+        sender.sendMessage(parse("<red>/deathtrain remove <ticks>: <dark_gray>Quita ticks al DeathTrain ya activo"));
+        sender.sendMessage(parse("<red>/deathtrain get duration: <dark_gray>Obtiene la duración en ticks y HH:mm:ss del DeathTrain"));
+        sender.sendMessage(parse("<yellow>/serverday setDeathTrainDuration: <dark_gray>Define el día del servidor"));
+        sender.sendMessage(parse("<yellow>/serverday addDeathTrainDuration: <dark_gray>Suma días al día del servidor actual"));
+        sender.sendMessage(parse("<yellow>/serverday remove: <dark_gray>Quita días al día del servidor actual"));
+        sender.sendMessage(parse("<yellow>/serverday next: <dark_gray>Avanza 1 día"));
+        sender.sendMessage(parse("<yellow>/serverday back: <dark_gray>Retrocede 1 día"));
+        sender.sendMessage(parse("<yellow>/serverday get: <dark_gray>Obtiene la información sobre el día actual del servidor"));
+        sender.sendMessage(parse(""));
+    }
+
+    public void subCommandStatus(CommandSender sender) {
+        World overworld = plugin.overworld();
+        int limit = overworld.getSpawnLimit(SpawnCategory.MONSTER);
+        int count = (int) overworld.getEntities().stream().filter(e -> e instanceof Monster).count();
+
+        // Variables de ciclos y fases
+        int serverDay = plugin.serverDay().getServerDay();
+        int phase = plugin.difficultyPhase();
+        int cycle = plugin.difficultyChangesCycle();
+        int deathTrainCycleDays = plugin.deathTrainCycleDays();
+        int deathTrainLevel = plugin.deathTrainLevel();
+
+        // Días restantes para la siguiente fase de dificultad
+        int daysUntilNextPhase = cycle - (serverDay % cycle);
+
+        // Días restantes para el siguiente ciclo del DeathTrain
+        int daysUntilNextDeathTrainCycle = deathTrainCycleDays - (serverDay % deathTrainCycleDays);
+
+        // Duración actual del DeathTrain en horas (72000 ticks = 1 hora)
+        int deathTrainTicks = plugin.deathTrainVariable().getDeathTrainDuration();
+        double deathTrainHours = deathTrainTicks / 72000.0;
+
+        sender.sendMessage(parse("<gray>---------------------------------"));
+        sender.sendMessage(parse(MorsAeterna.prefix + " - <white>Estado del Servidor"));
+        sender.sendMessage(parse("<gray>---------------------------------"));
+
+        // Día e info de fase
+        sender.sendMessage(parse("<yellow>Día del Servidor: <white>" + serverDay));
+        sender.sendMessage(parse("<yellow>Fase de Dificultad: <white>" + phase + " <gray>(cada " + cycle + " días)"));
+        sender.sendMessage(parse("<yellow>Días para siguiente fase: <aqua>" + daysUntilNextPhase));
+
+        // MobCap
+        sender.sendMessage(parse("<gray>---------------------------------"));
+        sender.sendMessage(parse("<yellow>Límite de Monstruos (MobCap): <aqua>" + limit));
+        sender.sendMessage(parse("<yellow>Total de Enemigos (Aproximado): <aqua>" + count));
+
+        // DeathTrain
+        sender.sendMessage(parse("<gray>---------------------------------"));
+        sender.sendMessage(parse("<yellow>DeathTrain Activo: " + (plugin.deathTrainVariable().isDeathTrainRunning() ? "<green>SÍ" : "<red>NO")));
+        sender.sendMessage(parse("<yellow>Nivel del DeathTrain: <white>" + deathTrainLevel + " <gray>(ciclo cada " + deathTrainCycleDays + " días)"));
+        sender.sendMessage(parse("<yellow>Días para siguiente ciclo DT: <aqua>" + daysUntilNextDeathTrainCycle));
+        sender.sendMessage(parse("<yellow>Duración acumulada: <red>" + String.format("%.1f", deathTrainHours) + " horas"));
+
+        sender.sendMessage(parse("<gray>---------------------------------"));
+    }
+}
+

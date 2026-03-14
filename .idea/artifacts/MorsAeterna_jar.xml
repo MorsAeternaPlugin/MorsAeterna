@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="MorsAeterna:jar">
+    <output-path>$USER_HOME$/Desktop/morsaeterna/plugins</output-path>
+    <root id="archive" name="MorsAeterna.jar">
+      <element id="module-output" name="MorsAeterna" />
+    </root>
+  </artifact>
+</component>
