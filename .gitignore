@@ -37,3 +37,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+# modules
+node_modules/
+
+#package
+package-lock.json
