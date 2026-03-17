@@ -10,7 +10,7 @@ import org.bukkit.event.entity.EntitySpawnEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-public class EntityOnDeathTrain implements Listener {
+public class DeathTrainEntityEffects implements Listener {
     private static final PotionEffectType[] EFFECTS = {
             PotionEffectType.RESISTANCE,
             PotionEffectType.SPEED,
@@ -18,7 +18,7 @@ public class EntityOnDeathTrain implements Listener {
     };
     private final MorsAeterna plugin;
 
-    public EntityOnDeathTrain(MorsAeterna plugin) {
+    public DeathTrainEntityEffects(MorsAeterna plugin) {
         this.plugin = plugin;
     }
 

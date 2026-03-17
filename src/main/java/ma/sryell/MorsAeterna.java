@@ -3,9 +3,7 @@ package ma.sryell;
 import ma.sryell.commands.MainCommand;
 import ma.sryell.config.MainConfigManager;
 import ma.sryell.data.MainDataManager;
-import ma.sryell.events.entity.EntityOnDeathTrain;
-import ma.sryell.events.entity.MobCap;
-import ma.sryell.events.entity.SpiderEffects;
+import ma.sryell.events.entity.*;
 import ma.sryell.events.player.PlayerDeath;
 import ma.sryell.events.player.PlayerSleep;
 import ma.sryell.utils.MessageUtils;
@@ -30,7 +28,12 @@ public class MorsAeterna extends JavaPlugin {
     private ServerDay serverDay;
     private DeathTrain deathTrainVariable;
     private ma.sryell.events.global.DeathTrain deathTrainGlobal;
-    private MobCap mobCap;
+    private MobCapModifier mobCapModifier;
+    private PeacefulMobAttack peacefulMobAttack;
+    private PigZombieAngry pigZombieAngry;
+    private RavagerModifier ravagerModifier;
+    private PhantomModifier phantomModifier;
+    private RemoveMobDrops removeMobDrops;
 
     @Override
     public void onEnable() {
@@ -44,7 +47,12 @@ public class MorsAeterna extends JavaPlugin {
         this.serverDay = new ServerDay(this);
         this.deathTrainVariable = new DeathTrain(this);
         this.deathTrainGlobal = new ma.sryell.events.global.DeathTrain(this);
-        this.mobCap = new MobCap(this);
+        this.mobCapModifier = new MobCapModifier(this);
+        this.peacefulMobAttack = new PeacefulMobAttack(this);
+        this.pigZombieAngry = new PigZombieAngry(this);
+        this.ravagerModifier = new RavagerModifier(this);
+        this.phantomModifier = new PhantomModifier(this);
+        this.removeMobDrops = new RemoveMobDrops(this);
 
         // 3. Cargar datos del disco a la RAM
         this.deathTrainVariable.loadFromDisk();
@@ -56,14 +64,13 @@ public class MorsAeterna extends JavaPlugin {
         // 5. Tareas de Inicio
         setupWorldDefaults();
         verifyDeathTrain();
-        this.mobCap.update();
+        this.mobCapModifier.update();
 
         MessageUtils.toConsoleMessage(prefix + "<white>Ha sido activado correctamente.");
     }
 
     @Override
     public void onDisable() {
-        // Guardar todo antes de apagar
         this.deathTrainVariable.saveToDisk();
         MessageUtils.toConsoleMessage(prefix + "<red>Ha sido desactivado.");
     }
@@ -82,8 +89,13 @@ public class MorsAeterna extends JavaPlugin {
         pm.registerEvents(new PlayerSleep(this), this);
 
         // Eventos de Entidades
-        pm.registerEvents(new EntityOnDeathTrain(this), this);
+        pm.registerEvents(new DeathTrainEntityEffects(this), this);
         pm.registerEvents(new SpiderEffects(this), this);
+        pm.registerEvents(peacefulMobAttack, this);
+        pm.registerEvents(pigZombieAngry, this);
+        pm.registerEvents(ravagerModifier, this);
+        pm.registerEvents(phantomModifier, this);
+        pm.registerEvents(removeMobDrops, this);
     }
 
     private void setupWorldDefaults() {
@@ -95,7 +107,11 @@ public class MorsAeterna extends JavaPlugin {
 
     public void verifyDeathTrain() {
         if (deathTrainVariable.getDeathTrainDuration() > 0) {
+            MessageUtils.toConsoleMessage("El DeathTrain está activo, reanudando...");
             deathTrainGlobal.startDeathTrain();
+            MessageUtils.toConsoleMessage("El DeathTrain ha sido activado exitosamente");
+        }else{
+            MessageUtils.toConsoleMessage("El DeathTrain NO está activo");
         }
     }
 
@@ -126,21 +142,25 @@ public class MorsAeterna extends JavaPlugin {
         return deathTrainGlobal;
     }
 
-    public MobCap mobCap() {
-        return mobCap;
+    public MobCapModifier mobCap() {
+        return mobCapModifier;
     }
 
 
-    /** Fase de dificultad general (0, 1, 2...) basada en el ciclo de 10 días */
-    public int getDifficultyPhase() {
+    public double getDifficultyPhase() {
         return mainConfigManager.getCurrentPhase();
     }
 
-    /** Nivel del DeathTrain (0, 1, 2...) basado en el ciclo de 25 días */
     public int deathTrainLevel() {
         double multiplier = mainConfigManager().getDeathTrainCycle();
         int deathTrainCycleDays = (int) Math.max(1, Math.round(mainConfigManager.getDifficultyChangesCycle() * multiplier));
         return serverDay().getServerDay() / deathTrainCycleDays;
     }
+
+    public PeacefulMobAttack peacefulMobAttack(){return peacefulMobAttack;}
+    public PigZombieAngry pigZombieAngry(){return pigZombieAngry;}
+    public RavagerModifier ravagerDropsAndSpawn(){return ravagerModifier;}
+    public PhantomModifier phantomSpawn(){return phantomModifier;}
+    public RemoveMobDrops removeMobDrops(){return removeMobDrops;}
 
 }

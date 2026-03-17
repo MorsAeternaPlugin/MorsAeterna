@@ -19,6 +19,13 @@ public class MessageUtils {
         Bukkit.getConsoleSender().sendMessage(parse(message));
     } // Util-Method que simplifica la sintaxis para enviarle un mensaje a la consola
 
+    public static void toAllPlayersChatMessage(String message) {
+        Component component = parse(message);
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.sendMessage(component);
+        }
+    }// Util-Method que simplifica la sintaxis para mostrar un mensaje en la action bar a todos los jugadores
+
     public static void toAllPlayersTitle(String title, String subtitle, int fadeIn, int stay, int fadeOut) {
         Component t = parse(title);
         Component s = parse(subtitle);

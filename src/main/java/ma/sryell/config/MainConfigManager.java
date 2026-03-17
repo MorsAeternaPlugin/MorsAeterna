@@ -11,6 +11,7 @@ public class MainConfigManager {
     private double deathTrainCycle;
     private boolean isSpiderPotionEffects;
     private boolean isMonsterDeathTrainEffects;
+    private boolean isPiglinAngry;
 
 
     public MainConfigManager(MorsAeterna plugin) {
@@ -25,6 +26,7 @@ public class MainConfigManager {
         deathTrainCycle = Math.max(0.1, config.getDouble("config.death_train_cycle"));
         isSpiderPotionEffects = config.getBoolean("debug.spider_potion_effects");
         isMonsterDeathTrainEffects = config.getBoolean("debug.monster_deathtrain_effects");
+        isPiglinAngry = config.getBoolean("debug.is_piglin_angry");
 
         // Validación adicional
         if (serverDay <= 0) serverDay = 1;
@@ -88,8 +90,15 @@ public class MainConfigManager {
         configFile.saveConfig();
     }
 
-    public int getCurrentPhase() {
-        return serverDay / getDifficultyChangesCycle();
+    public boolean isPiglinAngry(){ return isPiglinAngry;}
+    public void setPiglinAngry(boolean piglinAngry){
+        isPiglinAngry = piglinAngry;
+        configFile.getConfig().set("debug.is_piglin_angry", piglinAngry);
+        configFile.saveConfig();
+    }
+
+    public double getCurrentPhase() {
+        return (double) serverDay / getDifficultyChangesCycle();
     }
 
 }

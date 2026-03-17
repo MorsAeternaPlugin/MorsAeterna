@@ -4,10 +4,8 @@ import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import ma.sryell.MorsAeterna;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
-import org.bukkit.entity.Player;
 
 import static ma.sryell.utils.MessageUtils.toAllPlayersActionBar;
-import static ma.sryell.utils.MessageUtils.toAllPlayersTitle;
 import static ma.sryell.utils.TimeUtils.formatTime;
 
 public class DeathTrain {
@@ -38,7 +36,7 @@ public class DeathTrain {
             // Method run necesario para que el scheduler avance
             if (plugin.deathTrainVariable().getDeathTrainDuration() > 0) { // Si los ticks del deathtrain > 0 (O lo que es lo mismo, sí el deathTrainVariable está activo)
                 overworld.setWeatherDuration(plugin.deathTrainVariable().getDeathTrainDuration()); // Constantemente se coloca la duración de la tormenta para forzar que esté siempre activa y que no se apague antes de tiempo
-                toAllPlayersActionBar("<red>Tiempo restante: <white>" + formatTime(plugin.deathTrainVariable().getDeathTrainDuration() / 20)); // Action bar constante que le dice a los jugadores el tiempo de tormenta que falta
+                toAllPlayersActionBar("<gray>Quedan " + formatTime(plugin.deathTrainVariable().getDeathTrainDuration() / 20)+" de tormenta"); // Action bar constante que le dice a los jugadores el tiempo de tormenta que falta
                 plugin.deathTrainVariable().removeDeathTrainDuration(20); // Reduce 20 ticks (1 segundo) a la duración del deathtrain
             } else {
                 stopDeathTrain();
@@ -46,13 +44,6 @@ public class DeathTrain {
                 currentTask = null;
             }
         }, 1L, 20L); // Inicia con un delay de 1 ticks (Por folia), y se ejecuta cada 20 ticks (1 segundo)
-    }
-
-    public void sendDeathTrainTitle(Player player) { // Method que manda el título a todos los jugadores (Ver la clase MessageUtils y TimeUtils para más información)
-        if (plugin.deathTrainVariable().isDeathTrainRunning())
-            toAllPlayersTitle("<dark_red> " + player.getName() + " ha muerto...", "<white>Ahora el <red>Deathtrain <white>es de <red>" + formatTime(plugin.deathTrainVariable().getDeathTrainDuration() / 20), 30, 80, 10);
-        else
-            toAllPlayersTitle("<dark_red> " + player.getName() + " ha muerto...", "<white>Comienza el <red>Deathtrain <white>es de <red>" + formatTime(plugin.deathTrainVariable().getDeathTrainDuration() / 20), 30, 80, 10);
     }
 
     public void verifyDeathTrainAtDeath() { // Method que verifica si el deathTrainVariable ya está activo al momento de la muerte

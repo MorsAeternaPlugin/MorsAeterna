@@ -70,6 +70,7 @@ public class MainCommand implements CommandExecutor, TabCompleter {
             if (args[0].equalsIgnoreCase("debug") && args.length == 2) { // Si el usuario coloca /deathtrain get, en el autocompletado se muestra "duration"
                 commands.add("spiderPotionEffects");
                 commands.add("monsterDeathTrainEffects");
+                commands.add("isPiglinAngry");
                 completions.addAll(commands);
             }else if (args[0].equalsIgnoreCase("set") && args.length == 2) {
                 commands.add("difficultyChangesCycle");
@@ -103,12 +104,12 @@ public class MainCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(parse("<blue>/morsaeterna reload: <dark_gray>Recarga el plugin"));
         sender.sendMessage(parse("<blue>/morsaeterna set: <dark_gray>Define valores del plugin (Tambien configurable en config.yml)"));
         sender.sendMessage(parse("<blue>/morsaeterna status: <dark_gray>Obtiene información importante sobre el comportambiento del server"));
-        sender.sendMessage(parse("<red>/deathtrain setDeathTrainDuration <ticks>: <dark_gray>Define la duración del DeathTrain"));
-        sender.sendMessage(parse("<red>/deathtrain addDeathTrainDuration <ticks>: <dark_gray>Añade ticks al DeathTrain ya activo"));
+        sender.sendMessage(parse("<red>/deathtrain set <ticks>: <dark_gray>Define la duración del DeathTrain"));
+        sender.sendMessage(parse("<red>/deathtrain add <ticks>: <dark_gray>Añade ticks al DeathTrain ya activo"));
         sender.sendMessage(parse("<red>/deathtrain remove <ticks>: <dark_gray>Quita ticks al DeathTrain ya activo"));
         sender.sendMessage(parse("<red>/deathtrain get duration: <dark_gray>Obtiene la duración en ticks y HH:mm:ss del DeathTrain"));
-        sender.sendMessage(parse("<yellow>/serverday setDeathTrainDuration: <dark_gray>Define el día del servidor"));
-        sender.sendMessage(parse("<yellow>/serverday addDeathTrainDuration: <dark_gray>Suma días al día del servidor actual"));
+        sender.sendMessage(parse("<yellow>/serverday set: <dark_gray>Define el día del servidor"));
+        sender.sendMessage(parse("<yellow>/serverday add: <dark_gray>Suma días al día del servidor actual"));
         sender.sendMessage(parse("<yellow>/serverday remove: <dark_gray>Quita días al día del servidor actual"));
         sender.sendMessage(parse("<yellow>/serverday next: <dark_gray>Avanza 1 día"));
         sender.sendMessage(parse("<yellow>/serverday back: <dark_gray>Retrocede 1 día"));
@@ -127,7 +128,7 @@ public class MainCommand implements CommandExecutor, TabCompleter {
 
         // Variables de ciclos y fases
         int serverDay = plugin.serverDay().getServerDay();
-        int phase = plugin.getDifficultyPhase();
+        double phase = plugin.getDifficultyPhase();
         int cycle = plugin.mainConfigManager().getDifficultyChangesCycle();
         double deathTrainCycleDays = plugin.mainConfigManager().getDeathTrainCycle();
         int deathTrainLevel = plugin.deathTrainLevel();
@@ -151,9 +152,9 @@ public class MainCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(parse("<yellow>Fase de Dificultad: <white>" + phase + " <gray>(cada " + cycle + " días)"));
         sender.sendMessage(parse("<yellow>Días para siguiente fase: <aqua>" + daysUntilNextPhase));
 
-        // MobCap
+        // MobCapModifier
         sender.sendMessage(parse("<gray>---------------------------------"));
-        sender.sendMessage(parse("<yellow>Límite de Monstruos (MobCap): <aqua>" + limit));
+        sender.sendMessage(parse("<yellow>Límite de Monstruos (MobCapModifier): <aqua>" + limit));
         sender.sendMessage(parse("<yellow>Total de Enemigos (Aproximado): <aqua>" + count));
 
         // DeathTrain
@@ -185,6 +186,14 @@ public class MainCommand implements CommandExecutor, TabCompleter {
             }else{
                 plugin.mainConfigManager().setMonsterDeathTrainEffects(true);
                 sender.sendMessage(parse(MorsAeterna.prefix + "<white>Activada la depuración para monsterDeathTrainEffects"));
+            }
+        }else if(args[1].equalsIgnoreCase("isPiglinAngry")) {
+            if (configManager.isMonsterDeathTrainEffects()) {
+                plugin.mainConfigManager().setPiglinAngry(false);
+                sender.sendMessage(parse(MorsAeterna.prefix + "<white>Desactivada la depuración para isPiglinAngry"));
+            } else {
+                plugin.mainConfigManager().setPiglinAngry(true);
+                sender.sendMessage(parse(MorsAeterna.prefix + "<white>Activada la depuración para isPiglinAngry"));
             }
         }
     }

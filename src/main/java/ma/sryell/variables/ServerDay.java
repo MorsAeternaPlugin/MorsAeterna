@@ -37,5 +37,7 @@ public class ServerDay {
         plugin.mainConfigManager().setServerDay(serverDay);
         plugin.mainConfigManager().saveConfig(); // Guarda la configuración
         plugin.mobCap().update(); // Llama al method de actualizar la mobcap por si el día es >10
+        plugin.peacefulMobAttack().updateAllExistingMobs();
+        plugin.pigZombieAngry().updateAllExistingPiglins();
     }
 }

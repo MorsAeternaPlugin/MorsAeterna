@@ -19,3 +19,6 @@ debug:
 
   # Envía mensajes a la consola de cuando un mob hostil spawnea y con qué efectos cuando hay deathTrain
   monster_deathtrain_effects: false
+
+  # Envía mensajes a la consola de cuando un piglin se enoja despues del dia 20
+  is_piglin_angry: false
