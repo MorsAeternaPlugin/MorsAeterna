@@ -6,6 +6,8 @@ import ma.sryell.data.MainDataManager;
 import ma.sryell.events.entity.*;
 import ma.sryell.events.player.PlayerDeath;
 import ma.sryell.events.player.PlayerSleep;
+import ma.sryell.events.player.TotemPercentage;
+import ma.sryell.mobs.MobRegistry;
 import ma.sryell.utils.MessageUtils;
 import ma.sryell.variables.DeathTrain;
 import ma.sryell.variables.ServerDay;
@@ -33,7 +35,12 @@ public class MorsAeterna extends JavaPlugin {
     private PigZombieAngry pigZombieAngry;
     private RavagerModifier ravagerModifier;
     private PhantomModifier phantomModifier;
+    private SlimeModifier slimeModifier;
+    private MagmaCubeModifier magmaCubeModifier;
+    private GhastModifier ghastModifier;
     private RemoveMobDrops removeMobDrops;
+    private TotemPercentage totemPercentage;
+
 
     @Override
     public void onEnable() {
@@ -52,7 +59,11 @@ public class MorsAeterna extends JavaPlugin {
         this.pigZombieAngry = new PigZombieAngry(this);
         this.ravagerModifier = new RavagerModifier(this);
         this.phantomModifier = new PhantomModifier(this);
+        this.slimeModifier = new SlimeModifier(this);
+        this.magmaCubeModifier = new MagmaCubeModifier(this);
+        this.ghastModifier = new GhastModifier(this);
         this.removeMobDrops = new RemoveMobDrops(this);
+        this.totemPercentage = new TotemPercentage(this);
 
         // 3. Cargar datos del disco a la RAM
         this.deathTrainVariable.loadFromDisk();
@@ -89,13 +100,18 @@ public class MorsAeterna extends JavaPlugin {
         pm.registerEvents(new PlayerSleep(this), this);
 
         // Eventos de Entidades
+        MobRegistry.init();
         pm.registerEvents(new DeathTrainEntityEffects(this), this);
-        pm.registerEvents(new SpiderEffects(this), this);
+        pm.registerEvents(new SpiderModifier(this), this);
         pm.registerEvents(peacefulMobAttack, this);
         pm.registerEvents(pigZombieAngry, this);
         pm.registerEvents(ravagerModifier, this);
-        pm.registerEvents(phantomModifier, this);
         pm.registerEvents(removeMobDrops, this);
+        pm.registerEvents(phantomModifier, this);
+        pm.registerEvents(slimeModifier, this);
+        pm.registerEvents(magmaCubeModifier, this);
+        pm.registerEvents(ghastModifier, this);
+        pm.registerEvents(totemPercentage, this);
     }
 
     private void setupWorldDefaults() {
@@ -162,5 +178,6 @@ public class MorsAeterna extends JavaPlugin {
     public RavagerModifier ravagerDropsAndSpawn(){return ravagerModifier;}
     public PhantomModifier phantomSpawn(){return phantomModifier;}
     public RemoveMobDrops removeMobDrops(){return removeMobDrops;}
+    public TotemPercentage totemPercentage(){return totemPercentage;}
 
 }

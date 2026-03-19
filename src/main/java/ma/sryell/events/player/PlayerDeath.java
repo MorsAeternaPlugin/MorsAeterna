@@ -40,15 +40,15 @@ public class PlayerDeath implements Listener {
     public void sendDeathMessages(Player player) { // Method que manda el título a todos los jugadores (Ver la clase MessageUtils y TimeUtils para más información)
         toAllPlayersTitle("<blue>¡Mors Aeterna!", "<white>"+ player.getName()+" ha muerto", 30, 80, 10);
         toAllPlayersChatMessage("<blue><bold>Este es el comienzo del sufrimiento eterno de <dark_blue>"+player.getName()+"<blue>. ¡HA SIDO PERMABANEADO!");
-        toAllPlayersChatMessage("<gray>"+PlayerDeathMessages.customDeathMessages(player));
+        toAllPlayersChatMessage("<gray>"+ PlayersDeathMessages.customDeathMessages(player));
     }
 
     // Method Summary
 
     private double getHorasPorMuerte() {
-        double horasPorMuerte = plugin.serverDay().getServerDay() % plugin.mainConfigManager().getDeathTrainCycle();
+        double horasPorMuerte = plugin.serverDay().getServerDay() % (plugin.mainConfigManager().getDeathTrainCycle()*plugin.mainConfigManager().getDifficultyChangesCycle());
         if (horasPorMuerte == 0)
-            horasPorMuerte = plugin.mainConfigManager().getDeathTrainCycle(); // la variable horasPorMuerte almacena la cantidad de horas de muerte que se debe asignar por cada jugador, el operador %25 hace que aumente 1 hora por cada día que pasa (con la variable serverDay), cuando serverDay sea un múltiplo de 25, el operador % dará como resultado 0, así que forzamos a que horas de muerte sea 25 que concluye con el último día del ciclo de muertes antes de que el deathTrainVariable se reinicie
+            horasPorMuerte = plugin.mainConfigManager().getDeathTrainCycle()*plugin.mainConfigManager().getDifficultyChangesCycle(); // la variable horasPorMuerte almacena la cantidad de horas de muerte que se debe asignar por cada jugador, el operador % hace que aumente 1 hora por cada día que pasa (con la variable serverDay), cuando serverDay sea un múltiplo de 25, el operador % dará como resultado 0, así que forzamos a que horas de muerte sea 25 que concluye con el último día del ciclo de muertes antes de que el deathTrainVariable se reinicie
         return horasPorMuerte;
     }
 
@@ -80,5 +80,6 @@ public class PlayerDeath implements Listener {
 
         },105L);
     }
+
 
 }

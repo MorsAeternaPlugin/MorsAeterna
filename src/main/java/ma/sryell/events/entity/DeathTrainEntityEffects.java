@@ -6,7 +6,7 @@ import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntitySpawnEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -23,10 +23,9 @@ public class DeathTrainEntityEffects implements Listener {
     }
 
     @EventHandler
-    public void triggerMobEffects(EntitySpawnEvent event) {
+    public void triggerMobEffects(CreatureSpawnEvent event) {
         Entity entity = event.getEntity();
-        if (!(entity instanceof Enemy enemy) || !plugin.deathTrainVariable().isDeathTrainRunning())
-            return; // Verifica si: La entidad NO es instancia de un Enemigo, O si el deathTrainVariable NO está activo, de cumplirse alguna de las dos condiciones, el código NO se ejecutará
+        if (!(entity instanceof Enemy enemy) || !(plugin.deathTrainVariable().isDeathTrainRunning())) return; // Verifica si: La entidad NO es instancia de un Enemigo, O si el deathTrainVariable NO está activo, de cumplirse alguna de las dos condiciones, el código NO se ejecutará
         int amplifier;
         if (plugin.deathTrainLevel() == 0) return; // Si el PRIMER ciclo del deathTrain está activo, el resto del código NO se ejecutará
         else if (plugin.deathTrainLevel() == 1) amplifier = 0; // Aplica todos los efectos a nivel 1

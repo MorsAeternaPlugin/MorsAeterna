@@ -1,8 +1,9 @@
 package ma.sryell.events.entity;
 
 import ma.sryell.MorsAeterna;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Spider;
+import ma.sryell.mobs.MobRegistry;
+import ma.sryell.mobs.MobTemplate;
+import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
@@ -10,11 +11,12 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 import static ma.sryell.utils.MessageUtils.toConsoleMessage;
 
-public class SpiderEffects implements Listener {
+public class SpiderModifier implements Listener {
     public static final Random RANDOM = new Random();
     private static final Integer[] INDEX = {0, 1, 2, 3, 4, 5, 6, 7};
     // Lista con todos los posibles efectos (Ver cambios en: https://permadeath.fandom.com/es/wiki/Cambios_de_dificultad#D%C3%ADa_10-19)
@@ -30,7 +32,7 @@ public class SpiderEffects implements Listener {
     );
     private final MorsAeterna plugin;
 
-    public SpiderEffects(MorsAeterna plugin) {
+    public SpiderModifier(MorsAeterna plugin) {
         this.plugin = plugin;
     }
 
@@ -54,16 +56,44 @@ public class SpiderEffects implements Listener {
         Spider spider = (Spider) event.getEntity(); // El objeto spider se utilizará para manejar la entidad
 
         int amount;
-        if (phase == 1) amount = RANDOM.nextInt(3) + 1; // Esto se traduce en "De 1 a 3 efectos"
-        else if (phase == 2) amount = RANDOM.nextInt(3) + 3; // Esto se traduce en "De 3 a 5 efectos"
+        if (phase <2 ) amount = RANDOM.nextInt(3) + 1; // Esto se traduce en "De 1 a 3 efectos"
+        else if (phase <3) amount = RANDOM.nextInt(3) + 3; // Esto se traduce en "De 3 a 5 efectos"
         else amount = 5;
 
         shuffleIndices();
         for (int i = 0; i < amount; i++) {
             spider.addPotionEffect(POSSIBLE_EFFECTS.get(INDEX[i]));
         }
-        if(plugin.mainConfigManager().isSpiderPotionEffects()){
+        if (plugin.mainConfigManager().isSpiderPotionEffects()) {
             toConsoleMessage(MorsAeterna.prefix + spider.getType().name() + " ha aparecido con los efectos: " + spider.getActivePotionEffects());
+        }
+    }
+
+    @EventHandler
+    public void forSpiderJockeySpawn(CreatureSpawnEvent event) {
+        if (plugin.getDifficultyPhase() < 2) return;
+        if (!(event.getEntity() instanceof Spider spider)) return;
+
+        // remover pasajeros previos por seguridad
+        for (Entity passenger : spider.getPassengers()) passenger.remove();
+
+        // elegir plantilla (tu method pickRandomTemplate o similar)
+        Optional<MobTemplate<?>> opt = MobRegistry.SPIDER_JOCKEY.pickRandomTemplate();
+        if (opt.isEmpty()) return;
+        MobTemplate<?> template = opt.get();
+
+        // obtener la clase para spawn (usa el nuevo method)
+        Class<? extends Entity> spawnClass = template.getSpawnClass();
+
+        // spawn directo de la clase elegida
+        Entity spawned = spider.getWorld().spawn(spider.getLocation(), spawnClass);
+
+        // aplicar la plantilla (tu apply hace el cast interno)
+        template.apply(spawned);
+
+        // montar (comprobar que no estén muertos)
+        if (!spider.isDead() && !spawned.isDead()) {
+            spider.addPassenger(spawned);
         }
     }
 }

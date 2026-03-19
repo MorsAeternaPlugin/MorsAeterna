@@ -9,7 +9,7 @@ import org.bukkit.entity.Ravager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.event.entity.EntitySpawnEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -50,7 +50,7 @@ public class RavagerModifier implements Listener {
         }
     }
     @EventHandler
-    private void onRavagerSpawn(EntitySpawnEvent event){
+    private void onRavagerSpawn(CreatureSpawnEvent event){
         if(!(event.getEntity() instanceof Ravager ravager)) return;
         if(plugin.getDifficultyPhase()<2.5) return;
         if(plugin.getDifficultyPhase()<4.0){

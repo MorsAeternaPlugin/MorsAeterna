@@ -2,12 +2,12 @@ package ma.sryell.commands;
 
 import ma.sryell.MorsAeterna;
 import ma.sryell.config.MainConfigManager;
+import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
-import org.bukkit.entity.Monster;
 import org.bukkit.entity.SpawnCategory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -124,7 +124,10 @@ public class MainCommand implements CommandExecutor, TabCompleter {
         }
         World overworld = plugin.overworld();
         int limit = overworld.getSpawnLimit(SpawnCategory.MONSTER);
-        int count = (int) overworld.getEntities().stream().filter(e -> e instanceof Monster).count();
+        int totalCount = 0;
+        for (World world : Bukkit.getWorlds()){
+            totalCount += (int) world.getEntities().stream().filter(entity -> entity instanceof  org.bukkit.entity.Monster).count();
+        }
 
         // Variables de ciclos y fases
         int serverDay = plugin.serverDay().getServerDay();
@@ -155,12 +158,12 @@ public class MainCommand implements CommandExecutor, TabCompleter {
         // MobCapModifier
         sender.sendMessage(parse("<gray>---------------------------------"));
         sender.sendMessage(parse("<yellow>Límite de Monstruos (MobCapModifier): <aqua>" + limit));
-        sender.sendMessage(parse("<yellow>Total de Enemigos (Aproximado): <aqua>" + count));
+        sender.sendMessage(parse("<yellow>Total de Enemigos (Aproximado): <aqua>" + totalCount));
 
         // DeathTrain
         sender.sendMessage(parse("<gray>---------------------------------"));
         sender.sendMessage(parse("<yellow>DeathTrain Activo: " + (plugin.deathTrainVariable().isDeathTrainRunning() ? "<green>SÍ" : "<red>NO")));
-        sender.sendMessage(parse("<yellow>Nivel del DeathTrain: <white>" + deathTrainLevel + " <gray>(ciclo cada " + deathTrainCycleDays + " días)"));
+        sender.sendMessage(parse("<yellow>Nivel del DeathTrain: <white>" + deathTrainLevel + " <gray>(ciclo cada " + (deathTrainCycleDays* plugin.mainConfigManager().getDifficultyChangesCycle()) + " días)"));
         sender.sendMessage(parse("<yellow>Días para siguiente ciclo DT: <aqua>" + daysUntilNextDeathTrainCycle));
         sender.sendMessage(parse("<yellow>Duración acumulada: <red>" + String.format("%.1f", deathTrainHours) + " horas"));
 

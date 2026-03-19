@@ -11,7 +11,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntitySpawnEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
@@ -28,7 +28,7 @@ public class PeacefulMobAttack implements Listener {
     }
 
     @EventHandler
-    private void onPeacefulMobSpawn(EntitySpawnEvent event) {
+    private void onPeacefulMobSpawn(CreatureSpawnEvent event) {
         if (event.getEntity() instanceof Mob mob && !(mob instanceof Enemy)) updateGoal(mob);
     }
 
